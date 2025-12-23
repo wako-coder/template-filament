@@ -1,0 +1,31 @@
+/* 
+  Import styles based on the actual files found in your project.
+*/
+
+/* Import base filament styles */
+@import '../../../../vendor/filament/filament/resources/css/base.css';
+
+/* Import form component styles */
+@import '../../../../vendor/filament/forms/resources/css/components/date-time-picker.css';
+@import '../../../../vendor/filament/forms/resources/css/components/file-upload.css';
+@import '../../../../vendor/filament/forms/resources/css/components/markdown-editor.css';
+@import '../../../../vendor/filament/forms/resources/css/components/rich-editor.css';
+@import '../../../../vendor/filament/forms/resources/css/components/select.css';
+@import '../../../../vendor/filament/forms/resources/css/components/tags-input.css';
+
+/*
+  Your custom theme variables go here.
+*/
+:root {
+    --primary-50: #eff6ff;
+    --primary-100: #dbeafe;
+    --primary-200: #bfdbfe;
+    --primary-300: #93c5fd;
+    --primary-400: #60a5fa;
+    --primary-500: #3b82f6;
+    --primary-600: #2563eb;
+    --primary-700: #1d4ed8;
+    --primary-800: #1e40af;
+    --primary-900: #1e3a8a;
+    --primary-950: #172554;
+}

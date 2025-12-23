@@ -1,0 +1,7 @@
+/* Import all custom styles and vendor overrides first */
+@import './filament/admin/theme.css';
+
+/* Then, inject Tailwind's styles */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
