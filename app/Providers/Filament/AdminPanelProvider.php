@@ -27,7 +27,16 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
-            ->viteTheme('resources/css/filament/admin/theme.css')
+              ->sidebarWidth('15rem')
+               ->sidebarCollapsibleOnDesktop()
+            ->viteTheme('resources/css/filament/admin/app.css')
+            ->assets([
+                // Custom JS
+                \Filament\Support\Assets\Js::make(
+                    'admin-custom-js',
+                    resource_path('js/admin/app.js')
+                ),
+            ])
             ->colors([
                 'primary' => Color::Amber,
             ])

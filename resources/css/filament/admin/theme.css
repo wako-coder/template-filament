@@ -2,7 +2,7 @@
   Import styles based on the actual files found in your project.
 */
 
-/* Import base filament styles */
+/* Import form component styles */
 @import '../../../../vendor/filament/filament/resources/css/base.css';
 
 /* Import form component styles */
@@ -12,6 +12,10 @@
 @import '../../../../vendor/filament/forms/resources/css/components/rich-editor.css';
 @import '../../../../vendor/filament/forms/resources/css/components/select.css';
 @import '../../../../vendor/filament/forms/resources/css/components/tags-input.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 /*
   Your custom theme variables go here.
