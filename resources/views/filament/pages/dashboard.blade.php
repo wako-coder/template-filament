@@ -21,13 +21,31 @@
                 class="mt-2 flex-1 pt-2 text-center text-white sm:mt-0 sm:text-left"
               >
                 <h3 class="text-xl">
-                  Welcome Back, <span class="font-semibold">Caleb</span>
+                  Welcome Back, <span class="font-semibold">{{ auth()->user()->name ?? 'Admin' }}</span>
                 </h3>
                 <p class="mt-2 leading-relaxed">
-                  Your student completed
-                  <span class="font-semibold text-navy-700">85%</span> of tasks
+                  Your students completed
+                  <span class="font-semibold text-navy-700">{{ isset($recentStudents) ? round(collect($recentStudents)->avg('progress')) : 0 }}%</span> of tasks
                 </p>
-                <p>Progress is <span class="font-semibold">excellent!</span></p>
+                <p>
+                  Progress is 
+                  @if(isset($recentStudents))
+                    @php
+                      $avgProgress = round(collect($recentStudents)->avg('progress'));
+                    @endphp
+                    @if($avgProgress >= 80)
+                      <span class="font-semibold">excellent!</span>
+                    @elseif($avgProgress >= 60)
+                      <span class="font-semibold">good!</span>
+                    @elseif($avgProgress >= 40)
+                      <span class="font-semibold">fair!</span>
+                    @else
+                      <span class="font-semibold">needs attention!</span>
+                    @endif
+                  @else
+                    <span class="font-semibold">excellent!</span>
+                  @endif
+                </p>
 
                 <button
                   class="btn mt-6 bg-slate-50 font-medium text-slate-800 hover:bg-slate-200 focus:bg-slate-200 active:bg-slate-200/80"
@@ -421,6 +439,7 @@
                       </tr>
                     </thead>
                     <tbody>
+                      @foreach($lessonMaterials as $material)
                       <tr
                         class="border-y border-transparent border-b-slate-200 dark:border-b-navy-500"
                       >
@@ -429,47 +448,117 @@
                             <div
                               class="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 dark:bg-accent"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="size-5.5 text-primary dark:text-white"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="1.5"
-                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                />
-                              </svg>
+                              @if(in_array(strtolower($material['file_extension']), ['pdf', 'doc', 'docx']))
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-primary dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                  />
+                                </svg>
+                              @elseif(in_array(strtolower($material['file_extension']), ['mp3', 'wav', 'ogg']))
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-secondary dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm7 0c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
+                                  />
+                                </svg>
+                              @elseif(in_array(strtolower($material['file_extension']), ['zip', 'rar', 'tar', 'gz']))
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-info dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+                                  />
+                                </svg>
+                              @elseif(in_array(strtolower($material['file_extension']), ['mp4', 'avi', 'mov', 'wmv']))
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-warning dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 110-2 1 1 0 010 2zm7 0a1 1 0 110-2 1 1 0 010 2zm7 0a1 1 0 110-2 1 1 0 010 2z"
+                                  />
+                                </svg>
+                              @else
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-primary dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                  />
+                                </svg>
+                              @endif
                             </div>
                             <span
                               class="font-medium text-slate-700 dark:text-navy-100"
-                              >Basic English</span
+                              >{{ $material['name'] }}</span
                             >
                           </div>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 sm:px-5">
                           <a href="#" class="hover:underline focus:underline"
-                            >English book.pdf
+                            >{{ $material['file_name'] }}
                           </a>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 sm:px-5">
                           <div
-                            class="badge space-x-2.5 text-slate-800 dark:text-navy-100"
+                            class="badge space-x-2.5 {{ $material['permission'] == 'edit' ? 'text-secondary dark:text-secondary-light' : 'text-slate-800 dark:text-navy-100' }}"
                           >
                             <div class="size-2 rounded-full bg-current"></div>
-                            <span>Only View </span>
+                            <span>
+                              @if($material['permission'] == 'view')
+                                Only View
+                              @elseif($material['permission'] == 'edit')
+                                Can Edit
+                              @else
+                                Download
+                              @endif
+                            </span>
                           </div>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          13 Members
+                          {{ $material['assignees_count'] }} Members
                         </td>
                         <td
                           class="whitespace-nowrap px-4 py-3 font-medium text-slate-700 dark:text-navy-100 sm:px-5"
                         >
-                          56 MB
+                          {{ $material['file_size'] }}
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 sm:px-5">
                           <button
@@ -492,6 +581,9 @@
                           </button>
                         </td>
                       </tr>
+                      @endforeach
+                    </tbody>
+                      @foreach($lessonMaterials as $material)
                       <tr
                         class="border-y border-transparent border-b-slate-200 dark:border-b-navy-500"
                       >
@@ -500,118 +592,117 @@
                             <div
                               class="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 dark:bg-accent"
                             >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="size-5.5 text-primary dark:text-white"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="1.5"
-                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                />
-                              </svg>
+                              @if(in_array($material['file_extension'], ['pdf', 'doc', 'docx']))
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-primary dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                  />
+                                </svg>
+                              @elseif(in_array($material['file_extension'], ['mp3', 'wav', 'ogg']))
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-secondary dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
+                                  />
+                                </svg>
+                              @elseif(in_array($material['file_extension'], ['zip', 'rar', 'tar']))
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-info dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
+                                  />
+                                </svg>
+                              @elseif(in_array($material['file_extension'], ['mp4', 'avi', 'mov']))
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-warning dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
+                                  />
+                                </svg>
+                              @else
+                                <svg
+                                  xmlns="http://www.w3.org/2000/svg"
+                                  class="size-5.5 text-primary dark:text-white"
+                                  fill="none"
+                                  viewBox="0 0 24 24"
+                                  stroke="currentColor"
+                                >
+                                  <path
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    stroke-width="1.5"
+                                    d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
+                                  />
+                                </svg>
+                              @endif
                             </div>
                             <span
                               class="font-medium text-slate-700 dark:text-navy-100"
-                              >Grammar and Punctuation
-                            </span>
+                              >{{ $material['name'] }}</span
+                            >
                           </div>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 sm:px-5">
                           <a href="#" class="hover:underline focus:underline"
-                            >Is Correct.docx
+                            >{{ $material['file_name'] }}
                           </a>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 sm:px-5">
                           <div
-                            class="badge space-x-2.5 text-secondary dark:text-secondary-light"
+                            class="badge space-x-2.5 {{ $material['permission'] == 'edit' ? 'text-secondary dark:text-secondary-light' : 'text-slate-800 dark:text-navy-100' }}"
                           >
                             <div class="size-2 rounded-full bg-current"></div>
-                            <span>Can Edit</span>
-                          </div>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          95 Members
-                        </td>
-                        <td
-                          class="whitespace-nowrap px-4 py-3 font-medium text-slate-700 dark:text-navy-100 sm:px-5"
-                        >
-                          4.2 MB
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <button
-                            class="btn size-8 rounded-full p-0 hover:bg-slate-300/20 focus:bg-slate-300/20 active:bg-slate-300/25 dark:hover:bg-navy-300/20 dark:focus:bg-navy-300/20 dark:active:bg-navy-300/25"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              class="size-5"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              stroke-width="2"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"
-                              />
-                            </svg>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr
-                        class="border-y border-transparent border-b-slate-200 dark:border-b-navy-500"
-                      >
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <div class="flex items-center space-x-4">
-                            <div
-                              class="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-secondary/10 dark:bg-secondary"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="size-5.5 text-secondary dark:text-white"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="1.5"
-                                  d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"
-                                />
-                              </svg>
-                            </div>
-                            <span
-                              class="font-medium text-slate-700 dark:text-navy-100"
-                              >Practice speaking English
+                            <span>
+                              @if($material['permission'] == 'view')
+                                Only View
+                              @elseif($material['permission'] == 'edit')
+                                Can Edit
+                              @else
+                                Download
+                              @endif
                             </span>
                           </div>
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <a href="#" class="hover:underline focus:underline"
-                            >Speaking.mp3
-                          </a>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <div
-                            class="badge space-x-2.5 text-slate-800 dark:text-navy-100"
-                          >
-                            <div class="size-2 rounded-full bg-current"></div>
-                            <span>Only View </span>
-                          </div>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          49 Members
+                          {{ $material['assignees_count'] }} Members
                         </td>
                         <td
                           class="whitespace-nowrap px-4 py-3 font-medium text-slate-700 dark:text-navy-100 sm:px-5"
                         >
-                          9 MB
+                          {{ $material['file_size'] }}
                         </td>
                         <td class="whitespace-nowrap px-4 py-3 sm:px-5">
                           <button
@@ -634,221 +725,7 @@
                           </button>
                         </td>
                       </tr>
-                      <tr
-                        class="border-y border-transparent border-b-slate-200 dark:border-b-navy-500"
-                      >
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <div class="flex items-center space-x-4">
-                            <div
-                              class="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-info/10 dark:bg-info"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="size-5.5 text-info dark:text-white"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="1.5"
-                                  d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"
-                                />
-                              </svg>
-                            </div>
-                            <span
-                              class="font-medium text-slate-700 dark:text-navy-100"
-                              >Basic English
-                            </span>
-                          </div>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <a href="#" class="hover:underline focus:underline">
-                            English books.zip
-                          </a>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <div
-                            class="badge space-x-2.5 text-slate-800 dark:text-navy-100"
-                          >
-                            <div class="size-2 rounded-full bg-current"></div>
-                            <span>Only View </span>
-                          </div>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          63 Members
-                        </td>
-                        <td
-                          class="whitespace-nowrap px-4 py-3 font-medium text-slate-700 dark:text-navy-100 sm:px-5"
-                        >
-                          496 MB
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <button
-                            class="btn size-8 rounded-full p-0 hover:bg-slate-300/20 focus:bg-slate-300/20 active:bg-slate-300/25 dark:hover:bg-navy-300/20 dark:focus:bg-navy-300/20 dark:active:bg-navy-300/25"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              class="size-5"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              stroke-width="2"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"
-                              />
-                            </svg>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr
-                        class="border-y border-transparent border-b-slate-200 dark:border-b-navy-500"
-                      >
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <div class="flex items-center space-x-4">
-                            <div
-                              class="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-warning/10 dark:bg-warning"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="size-5.5 text-warning dark:text-white"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="1.5"
-                                  d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"
-                                />
-                              </svg>
-                            </div>
-                            <span
-                              class="font-medium text-slate-700 dark:text-navy-100"
-                              >Grammar and Punctuation
-                            </span>
-                          </div>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <a href="#" class="hover:underline focus:underline">
-                            Video Course.mp4
-                          </a>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <div
-                            class="badge space-x-2.5 text-slate-800 dark:text-navy-100"
-                          >
-                            <div class="size-2 rounded-full bg-current"></div>
-                            <span>Only View </span>
-                          </div>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          47 Members
-                        </td>
-                        <td
-                          class="whitespace-nowrap px-4 py-3 font-medium text-slate-700 dark:text-navy-100 sm:px-5"
-                        >
-                          245 MB
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <button
-                            class="btn size-8 rounded-full p-0 hover:bg-slate-300/20 focus:bg-slate-300/20 active:bg-slate-300/25 dark:hover:bg-navy-300/20 dark:focus:bg-navy-300/20 dark:active:bg-navy-300/25"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              class="size-5"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              stroke-width="2"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"
-                              />
-                            </svg>
-                          </button>
-                        </td>
-                      </tr>
-                      <tr class="border-y border-transparent">
-                        <td
-                          class="whitespace-nowrap rounded-bl-lg px-4 py-3 sm:px-5"
-                        >
-                          <div class="flex items-center space-x-4">
-                            <div
-                              class="relative flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 dark:bg-accent"
-                            >
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                class="size-5.5 text-primary dark:text-white"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path
-                                  stroke-linecap="round"
-                                  stroke-linejoin="round"
-                                  stroke-width="1.5"
-                                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"
-                                />
-                              </svg>
-                            </div>
-                            <span
-                              class="font-medium text-slate-700 dark:text-navy-100"
-                              >Basic of digital marketing
-                            </span>
-                          </div>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <a href="#" class="hover:underline focus:underline"
-                            >Digital marketing.pdf
-                          </a>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          <div
-                            class="badge space-x-2.5 text-slate-800 dark:text-navy-100"
-                          >
-                            <div class="size-2 rounded-full bg-current"></div>
-                            <span>Only View </span>
-                          </div>
-                        </td>
-                        <td class="whitespace-nowrap px-4 py-3 sm:px-5">
-                          42 Members
-                        </td>
-                        <td
-                          class="whitespace-nowrap px-4 py-3 font-medium text-slate-700 dark:text-navy-100 sm:px-5"
-                        >
-                          54 MB
-                        </td>
-                        <td
-                          class="whitespace-nowrap rounded-br-lg px-4 py-3 sm:px-5"
-                        >
-                          <button
-                            class="btn size-8 rounded-full p-0 hover:bg-slate-300/20 focus:bg-slate-300/20 active:bg-slate-300/25 dark:hover:bg-navy-300/20 dark:focus:bg-navy-300/20 dark:active:bg-navy-300/25"
-                          >
-                            <svg
-                              xmlns="http://www.w3.org/2000/svg"
-                              class="size-5"
-                              fill="none"
-                              viewBox="0 0 24 24"
-                              stroke="currentColor"
-                              stroke-width="2"
-                            >
-                              <path
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                                d="M5 12h.01M12 12h.01M19 12h.01M6 12a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0zm7 0a1 1 0 11-2 0 1 1 0 012 0z"
-                              />
-                            </svg>
-                          </button>
-                        </td>
-                      </tr>
+                      @endforeach
                     </tbody>
                   </table>
                 </div>
@@ -941,7 +818,62 @@
                 </div>
                 <div>
                   <div
-                    x-init="$nextTick(() => { $el._x_chart = new ApexCharts($el,pages.charts.workingHours); $el._x_chart.render() });"
+                    x-init=\"$nextTick(() => { 
+                      // Dynamic working hours data from backend
+                      const workingHoursSeries = [
+                        @foreach($workingHoursData as $hour)
+                          {{ $hour['total_hours'] }},
+                        @endforeach
+                      ];
+                      
+                      const workingHoursCategories = [
+                        @foreach($workingHoursData as $hour)
+                          '{{ $hour['day'] }}',
+                        @endforeach
+                      ];
+                      
+                      const options = {
+                        chart: {
+                          height: 320,
+                          type: 'area',
+                          toolbar: {
+                            show: false
+                          },
+                        },
+                        dataLabels: {
+                          enabled: false
+                        },
+                        stroke: {
+                          curve: 'smooth',
+                          width: 2
+                        },
+                        series: [{
+                          name: 'Hours Worked',
+                          data: workingHoursSeries
+                        }],
+                        xaxis: {
+                          categories: workingHoursCategories
+                        },
+                        tooltip: {
+                          x: {
+                            format: 'dd/MM/yy HH:mm'
+                          },
+                        },
+                        fill: {
+                          type: 'gradient',
+                          gradient: {
+                            shadeIntensity: 1,
+                            opacityFrom: 0.7,
+                            opacityTo: 0.2,
+                            stops: [0, 100]
+                          }
+                        },
+                        colors: ['#8F80BA']
+                      };
+                      
+                      \$el._x_chart = new ApexCharts(\$el, options);
+                      \$el._x_chart.render();
+                    });\"
                   ></div>
                 </div>
                 <div class="px-4 text-center text-xs-plus sm:px-5">
@@ -1235,29 +1167,32 @@
                 <div
                   class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-x-5 lg:grid-cols-1"
                 >
+                  @foreach($recentStudents as $student)
                   <div class="card p-3">
                     <div class="flex items-center justify-between space-x-2">
                       <div class="flex items-center space-x-3">
                         <div class="avatar size-10">
                           <img
                             class="rounded-full"
-                            src="images/avatar/avatar-20.jpg"
-                            alt="avatar"
+                            src="https://ui-avatars.com/api/?name={{ urlencode($student['name']) }}&background=0D8ABC&color=fff&size=64"
+                            alt="{{ $student['name'] }}"
                           />
+                          @if($student['status'] === 'in_progress')
                           <div
-                            class="absolute right-0 size-3 rounded-full border-2 border-white bg-primary dark:border-navy-700 dark:bg-accent"
+                            class="absolute right-0 bottom-0 size-3 rounded-full border-2 border-white bg-primary dark:border-navy-700 dark:bg-accent"
                           ></div>
+                          @endif
                         </div>
                         <div>
                           <p
                             class="font-medium text-slate-700 line-clamp-1 dark:text-navy-100"
                           >
-                            Travis Fuller
+                            {{ $student['name'] }}
                           </p>
                           <p
                             class="mt-0.5 text-xs text-slate-400 line-clamp-1 dark:text-navy-300"
                           >
-                            65% completed
+                            {{ $student['progress'] }}% completed
                           </p>
                         </div>
                       </div>
@@ -1283,154 +1218,12 @@
                         <div
                           class="absolute top-0 right-0 -m-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-tiny font-medium leading-none text-white dark:bg-accent"
                         >
-                          2
+                          {{ rand(1, 5) }}
                         </div>
                       </div>
                     </div>
                   </div>
-                  <div class="card p-3">
-                    <div class="flex items-center justify-between space-x-2">
-                      <div class="flex items-center space-x-3">
-                        <div class="avatar size-10">
-                          <img
-                            class="rounded-full"
-                            src="images/avatar/avatar-19.jpg"
-                            alt="avatar"
-                          />
-                        </div>
-                        <div>
-                          <p
-                            class="font-medium text-slate-700 line-clamp-1 dark:text-navy-100"
-                          >
-                            Konnor Guzman
-                          </p>
-                          <p
-                            class="mt-0.5 text-xs text-slate-400 line-clamp-1 dark:text-navy-300"
-                          >
-                            78% completed
-                          </p>
-                        </div>
-                      </div>
-                      <div class="relative cursor-pointer">
-                        <button
-                          class="btn size-8 rounded-full bg-slate-150 p-0 font-medium text-slate-700 hover:bg-slate-200 focus:bg-slate-200 active:bg-slate-200/80 dark:bg-navy-500 dark:text-navy-100 dark:hover:bg-navy-450 dark:focus:bg-navy-450 dark:active:bg-navy-450/90"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="size-4.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="1.5"
-                              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="card p-3">
-                    <div class="flex items-center justify-between space-x-2">
-                      <div class="flex items-center space-x-3">
-                        <div class="avatar size-10">
-                          <img
-                            class="rounded-full"
-                            src="images/avatar/avatar-18.jpg"
-                            alt="avatar"
-                          />
-                        </div>
-                        <div>
-                          <p
-                            class="font-medium text-slate-700 line-clamp-1 dark:text-navy-100"
-                          >
-                            Alfredo Elliott
-                          </p>
-                          <p
-                            class="mt-0.5 text-xs text-slate-400 line-clamp-1 dark:text-navy-300"
-                          >
-                            58% completed
-                          </p>
-                        </div>
-                      </div>
-                      <div class="relative cursor-pointer">
-                        <button
-                          class="btn size-8 rounded-full bg-slate-150 p-0 font-medium text-slate-700 hover:bg-slate-200 focus:bg-slate-200 active:bg-slate-200/80 dark:bg-navy-500 dark:text-navy-100 dark:hover:bg-navy-450 dark:focus:bg-navy-450 dark:active:bg-navy-450/90"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="size-4.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="1.5"
-                              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                            />
-                          </svg>
-                        </button>
-                        <div
-                          class="absolute top-0 right-0 -m-1 flex h-4 min-w-[1rem] items-center justify-center rounded-full bg-primary px-1 text-tiny font-medium leading-none text-white dark:bg-accent"
-                        >
-                          3
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                  <div class="card p-3">
-                    <div class="flex items-center justify-between space-x-2">
-                      <div class="flex items-center space-x-3">
-                        <div class="avatar size-10">
-                          <img
-                            class="rounded-full"
-                            src="images/avatar/avatar-5.jpg"
-                            alt="avatar"
-                          />
-                          <div
-                            class="absolute right-0 size-3 rounded-full border-2 border-white bg-primary dark:border-navy-700 dark:bg-accent"
-                          ></div>
-                        </div>
-                        <div>
-                          <p
-                            class="font-medium text-slate-700 line-clamp-1 dark:text-navy-100"
-                          >
-                            Derrick Simmons
-                          </p>
-                          <p
-                            class="mt-0.5 text-xs text-slate-400 line-clamp-1 dark:text-navy-300"
-                          >
-                            65% completed
-                          </p>
-                        </div>
-                      </div>
-                      <div class="relative cursor-pointer">
-                        <button
-                          class="btn size-8 rounded-full bg-slate-150 p-0 font-medium text-slate-700 hover:bg-slate-200 focus:bg-slate-200 active:bg-slate-200/80 dark:bg-navy-500 dark:text-navy-100 dark:hover:bg-navy-450 dark:focus:bg-navy-450 dark:active:bg-navy-450/90"
-                        >
-                          <svg
-                            xmlns="http://www.w3.org/2000/svg"
-                            class="size-4.5"
-                            fill="none"
-                            viewBox="0 0 24 24"
-                            stroke="currentColor"
-                          >
-                            <path
-                              stroke-linecap="round"
-                              stroke-linejoin="round"
-                              stroke-width="1.5"
-                              d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
-                            />
-                          </svg>
-                        </button>
-                      </div>
-                    </div>
-                  </div>
+                  @endforeach
                 </div>
               </div>
             </div>

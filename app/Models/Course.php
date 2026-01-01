@@ -23,4 +23,9 @@ class Course extends Model
     {
         return $this->hasMany(Enrollment::class);
     }
+
+    public function lessonMaterials()
+    {
+        return $this->hasMany(LessonMaterial::class);
+    }
 }

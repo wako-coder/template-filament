@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use App\Models\Enrollment;
 use App\Models\Student;
 use App\Models\Course;
+use Faker\Factory as Faker;
 
 class EnrollmentSeeder extends Seeder
 {
@@ -16,7 +17,7 @@ class EnrollmentSeeder extends Seeder
     {
         $students = Student::all();
         $courses = Course::all();
-
+  $faker = Faker::create();
         // Add some enrollments with various progress levels
         foreach ($students as $student) {
             foreach ($courses as $course) {
@@ -25,7 +26,7 @@ class EnrollmentSeeder extends Seeder
                     Enrollment::create([
                         'student_id' => $student->id,
                         'course_id' => $course->id,
-                        'enrollment_date' => fake()->dateBetween('-2 years', 'now'),
+                     'enrollment_date' => $faker->date('Y-m-d', '-10 years'),
                         'status' => 'in_progress',
                         'progress' => rand(0, 100), // Random progress from 0 to 100%
                     ]);

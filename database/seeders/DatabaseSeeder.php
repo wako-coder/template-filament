@@ -16,13 +16,16 @@ class DatabaseSeeder extends Seeder
             CourseSeeder::class,
             StudentSeeder::class,
             EnrollmentSeeder::class,
+            LessonMaterialSeeder::class,
+            WorkingHourSeeder::class,
         ]);
         
         // \App\Models\User::factory(10)->create();
 
         \App\Models\User::factory()->create([
             'name' => 'Test User',
-            'email' => 'test@example.com',
+            'email' => 'admin@admin.com',
+            'password' => bcrypt('12345678'),
         ]);
     }
 }
